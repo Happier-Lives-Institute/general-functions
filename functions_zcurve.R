@@ -91,10 +91,6 @@ z_dens <- function (x, annotation = FALSE, CI = FALSE, extrapolate = FALSE,
   })
   y_den <- apply(y_den, 1, sum)
   if (CI & !is.null(x$boot)) {
-    # Every bootstrap draw uses the same handful of mu values, so we work
-    # out the density for each of those once instead of once per draw.
-    # rowSums adds in the same order as apply(, 1, sum), so this gives
-    # exactly the same numbers.
     mu_u <- unique(as.vector(x$boot$mu))
     D <- vapply(mu_u, function(mm) {
       exp(zcurve:::.zdist_lpdf(x_seq, mm, 1, x$control$a, x$control$b))

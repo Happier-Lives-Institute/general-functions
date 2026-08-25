@@ -155,7 +155,6 @@ meta_flextable <- function(
       m_rows <- rbind(m_rows, sr$general_info)
       all_models <- append(all_models, list(m_rows))
 
-      # Prepare for the table (union, so rows only some models have are kept)
       other_variables <- unique(c(
         other_variables, setdiff(m_rows$variable, new_coef_list)
       ))
@@ -271,7 +270,6 @@ meta_flextable <- function(
     #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     all_models <- append(all_models, list(m_rows))
 
-    # Prepare for the table (union, so rows only some models have are kept)
     other_variables <- unique(c(
       other_variables, setdiff(m_rows$variable, new_coef_list)
     ))

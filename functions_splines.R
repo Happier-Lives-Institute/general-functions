@@ -28,8 +28,6 @@ get_spline_ma <- function(
     )
   }
 
-  # With "ML" the logLik comparison across different fixed effects is valid,
-  # and the winner is refitted with REML below.
   m_selection <- NULL
   n_splines   <- NA_integer_
 
@@ -72,8 +70,6 @@ get_spline_ma <- function(
 # Predict from splines ----
 #~############################################################################~#
 
-# Restricted cubic spline prediction function, for any number of knots.
-# Matches rcs() / rcspline.eval(..., inclx = TRUE, norm = 2).
 make_g_hat <- function(model, knots, coefs = coef(model)) {
   knots <- sort(knots)
   k     <- length(knots)
@@ -98,9 +94,6 @@ make_g_hat <- function(model, knots, coefs = coef(model)) {
   }
 }
 
-# Same, for spline models that carry other moderators too. They are held at the
-# values in `at` (named by coefficient, e.g. c(follow_up_years = 0)), or at 0,
-# and folded into the intercept before handing over to make_g_hat().
 make_g_hat_baseline <- function(model, knots, spline_var,
                                 at = NULL, coefs = coef(model)) {
 

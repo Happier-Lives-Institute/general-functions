@@ -18,16 +18,12 @@ install_if_missing <- function(packages) {
 ## Loading the packages ----
 #~=======================================================~=
 
-# Load a package without its attach banner or "masked from" report.
-# NOTE: order matters, it decides which package masks which.
 library_quietly <- function(...) {
   for (pkg in c(...)) {
     suppressPackageStartupMessages(library(pkg, character.only = TRUE))
   }
 }
 
-# The attach messages are suppressed, so use this to check which package
-# masks which function when something behaves unexpectedly.
 show_conflicts <- function() {
   conflicts(detail = TRUE)
 }
@@ -36,7 +32,6 @@ show_conflicts <- function() {
 ## Models ----
 #~=======================================================~=
 
-# Function to safely catch a list of models, without breaking if one of them fails
 safe_model_list <- function(...) {
   args <- as.list(match.call(expand.dots = TRUE))[-1]
   caller <- parent.frame()
@@ -52,8 +47,6 @@ safe_model_list <- function(...) {
 ## Tables ----
 #~=======================================================~=
 
-# Default theme for flextables.
-# Set it with set_flextable_defaults(theme_fun = flextable_apa_theme)
 flextable_apa_theme <- function(x) {
   apa.border <- fp_border(color = "black", width = 1.5, style = "solid")
 

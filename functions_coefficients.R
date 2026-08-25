@@ -17,8 +17,6 @@ extract_vars_flex <- function(formula) {
   return(unique(terms))
 }
 
-# Variable a model's spline is fitted on ("" if the model has no spline term).
-# trimws because rcs(follow_up_years , 3) leaves a trailing space.
 spline_var_of <- function(m) {
   spline_rows <- rownames(m$b)[grepl(SPLINE_PATTERN, rownames(m$b))]
   if (length(spline_rows) == 0) return("")
@@ -28,16 +26,10 @@ spline_var_of <- function(m) {
 # Raw name for each coefficient of a model, before labelling.
 coefficient_names <- function(m) {
 
-  # spline_seq[ii] = position within the spline block (1 = linear term,
-  # 2 = first non-linear term, ...), or NA for non-spline coefficients.
   spline_rows  <- grepl(SPLINE_PATTERN, rownames(m$b))
   spline_seq   <- match(seq_len(nrow(m$b)), which(spline_rows))
   n_parameters <- nrow(m$b)
 
-  # A cell-means model (`~ 0 + moderator`) has no intercept, and its
-  # coefficients name a *level* rather than a contrast against a base level.
-  # Marking them with " = " keeps the labelling function from labelling them as
-  # contrasts ("CBT vs Trauma" for what is simply "Trauma").
   separator <- if("intrcpt" %in% rownames(m$b)) " " else " = "
 
   vapply(seq_len(n_parameters), function(ii) {
@@ -52,9 +44,6 @@ coefficient_names <- function(m) {
       }
 
     } else if(rownames(m$b)[ii] != "intrcpt") {
-      # Keyed on the coefficient name rather than the position, so that
-      # cell-means models (`~ 0 + moderator`), which have no intercept at
-      # all, name their first coefficient too.
 
       variable_name <- rownames(m$b)[ii]
 

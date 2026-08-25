@@ -243,16 +243,13 @@ get_nu_rma.mv <- function(m) {
 # is the same for every model built on the same data with the same random
 # structure, so we keep what we need from it and reuse it.
 
-# Where the results are kept. Emptied at the start of each analysis.
 .ma_null_cache <- new.env(parent = emptyenv())
 
-# Everything that goes into the null model. Same parts means same answer.
 .ma_null_key_parts <- function(m, data, random, struct, V) {
   list(
     yi      = m$yi,
     V       = V,
     data    = data,
-    # deparse because a formula also carries its environment
     random  = deparse(random),
     struct  = struct,
     method  = m$method,
@@ -261,18 +258,15 @@ get_nu_rma.mv <- function(m) {
   )
 }
 
-# Get the null model numbers, only fitting if we have not seen these parts before.
 ma_null_summary <- function(parts, fit_fun) {
 
   key <- digest::digest(parts)
 
-  # Check the parts really match, in case two sets share a key
   stored <- .ma_null_cache[[key]]
   if (!is.null(stored) && identical(stored$parts, parts)) {
     return(stored$value)
   }
 
-  # Fit it and keep only the four things we use
   model_null <- fit_fun()
   value <- list(
     sigma2 = model_null$sigma2,
@@ -329,8 +323,6 @@ ma_report_analysis <- function(m) {
       filter(!if_any(all_of(all.vars(model_formula)), is.na))
   }
 
-  # Get the number of predictors in the design matrix of this model, and the
-  # within-effect-sizes variance (nu)
   nu_info <- get_nu_rma.mv(m)
   predictors_n <- nu_info$predictors_n
   nu <- nu_info$nu
@@ -485,13 +477,8 @@ ma_report_analysis <- function(m) {
       model_null_random <- as.formula("~1 | es_id")
       model_null_struct <- NULL
     }
-    # Use the same sampling covariance the model itself used (full V for an
-    # rma.mv, including vcalc), not just its diagonal; fall back to vi for a
-    # plain rma. Sharing V keeps R2 like-for-like and lets a CAR/complex
-    # structure converge as it did in the main fit.
     null_V <- if (!is.null(m$V)) m$V else m$vi
 
-    # Only fitted if we have not already fitted this exact null model
     null_parts <- .ma_null_key_parts(
       m, model_null_data, model_null_random, model_null_struct, null_V
     )
@@ -707,10 +694,6 @@ power_se_threshold <- function(alpha = 0.05, power = 0.80) {
   return(sum_z)
 }
 
-# Newmods for plotting one moderator while every other moderator starts at its
-# fitted-sample mean, which holds the controls at their average and the dummies at
-# their observed rate. `values` are already on the model's own scale, so they must be
-# centred if the model's predictor is centred.
 make_mean_newmods <- function(model, moderator_col, values, knots = NULL,
                               interact_with = NULL, zero_cols = NULL) {
   cols <- setdiff(colnames(model$X), "intrcpt")
@@ -724,8 +707,6 @@ make_mean_newmods <- function(model, moderator_col, values, knots = NULL,
   } else {
     newmods[, grep("^rcs\\(", cols)] <- Hmisc::rcspline.eval(values, knots, inclx = T)
   }
-  # Keep any product term consistent with the moderator we vary, rather than frozen
-  # at its own column mean, which would draw a curve the model never implies.
   for (col in interact_with) {
     term <- grep(":", cols, value = T)
     term <- term[grepl(moderator_col, term, fixed = T) & grepl(col, term, fixed = T)]

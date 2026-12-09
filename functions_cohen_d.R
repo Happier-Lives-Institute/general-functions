@@ -37,7 +37,7 @@ get_d_hh <- function(OR) {
 
 get_d_hh_se <- function(yes1, no1, yes2, no2){
   return(
-    sqrt((3/sqrt(pi))*((1/yes1)+(1/no1)+(1/yes2)+(1/no2)))
+    sqrt((3/pi^2)*((1/yes1)+(1/no1)+(1/yes2)+(1/no2)))
   )
 }
 
